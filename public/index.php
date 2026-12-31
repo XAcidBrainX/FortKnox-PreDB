@@ -155,6 +155,64 @@ $router->post('/api/admin/lounge/users', $requireAuth(fn() => $loungeUserControl
 $router->post('/api/admin/lounge/users/{name}/reset', $requireAuth(fn (string $name) => $loungeUserController->reset($name)));
 $router->post('/api/admin/lounge/users/{name}/delete', $requireAuth(fn (string $name) => $loungeUserController->delete($name)));
 
+// Admin Fleet API (Proxy zur lokalen FortKnox Operations API)
+$router->post('/api/admin/fleet', $requireAuth(function () use ($env) {
+    header('Content-Type: application/json; charset=utf-8');
+    $input = json_decode(file_get_contents('php://input'), true) ?: [];
+    $method = strtoupper((string) ($input['method'] ?? 'GET'));
+    $path = (string) ($input['path'] ?? '');
+    $body = $input['body'] ?? null;
+
+    if (!in_array($method, ['GET', 'POST', 'DELETE'], true)) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Ungültige HTTP-Methode']);
+        return;
+    }
+    if (!preg_match('#^/fleet/[A-Za-z0-9_./-]+(\?[A-Za-z0-9_=&%.-]*)?$#', $path) || str_contains($path, '..')) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Ungültiger Fleet-Pfad']);
+        return;
+    }
+
+    $token = (string) ($env['OPS_API_TOKEN'] ?? '');
+    if ($token === '') {
+        http_response_code(500);
+        echo json_encode(['error' => 'OPS_API_TOKEN fehlt in .env']);
+        return;
+    }
+
+    $ch = curl_init('https://127.0.0.1:8000' . $path);
+    $headers = [
+        'Authorization: Bearer ' . $token,
+        'Accept: application/json',
+        'Content-Type: application/json',
+    ];
+    curl_setopt_array($ch, [
+        CURLOPT_CUSTOMREQUEST => $method,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_SSL_VERIFYHOST => 0,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 120,
+    ]);
+    if ($body !== null) {
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
+    }
+    $response = curl_exec($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    $error = curl_error($ch);
+    curl_close($ch);
+
+    if ($response === false) {
+        http_response_code(502);
+        echo json_encode(['error' => 'Fleet-API nicht erreichbar: ' . $error]);
+        return;
+    }
+    http_response_code($status ?: 502);
+    echo $response;
+}));
+
 // Admin Backups API
 $router->get('/api/admin/backups', $requireAuth(fn() => $backupController->listBackups()));
 $router->post('/api/admin/backups/config', $requireAuth(fn() => $backupController->createConfigBackup()));

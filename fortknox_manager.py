@@ -5,7 +5,10 @@ from datetime import datetime
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 
+from fortknox_fleet import router as fleet_router
+
 app = FastAPI(title="FortKnox PreDB Operations API", root_path="/ops")
+app.include_router(fleet_router)
 
 API_TOKEN = "2f48a7586ef3105af2ab32db9590aa2548562619a9eb422b"
 DB_HOST = "127.0.0.1"

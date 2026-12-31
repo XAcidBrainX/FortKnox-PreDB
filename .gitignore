@@ -17,3 +17,8 @@ backups/
 /storage/*.key
 /storage/*.pem
 /storage/*.crt
+
+# Server-Flotten-Inventar (Passwörter!) und Python-Caches
+/storage/fleet/
+__pycache__/
+*.pyc

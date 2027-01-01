@@ -11,8 +11,25 @@ FortKnox PreDB sammelt Release-Ankündigungen aus IRC-Channels, parst daraus str
 
 ---
 
+## Screenshots
+
+### Landingpage
+
+![FortKnox PreDB Landingpage](docs/screenshots/landing.jpg)
+
+### Dashboard – Release Intelligence & Control Center
+
+![FortKnox Dashboard](docs/screenshots/dashboard.jpg)
+
+### Admin – IRC Bots & Netzwerke
+
+![FortKnox Control Center](docs/screenshots/admin.jpg)
+
+---
+
 ## Inhaltsverzeichnis
 
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [Architektur](#architektur)
 - [Voraussetzungen](#voraussetzungen)

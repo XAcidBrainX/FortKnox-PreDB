@@ -23,7 +23,7 @@ FortKnox PreDB sammelt Release-Ankündigungen aus IRC-Channels, parst daraus str
 
 ### Admin – IRC Bots & Netzwerke
 
-![FortKnox Control Center](docs/screenshots/admin.jpg)
+![FortKnox Control Center](docs/screenshots/admin-blurred.jpg)
 
 ---
 
